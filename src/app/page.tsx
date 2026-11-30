@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ExternalLink, Plus } from "lucide-react";
+import { ActivityTab } from "@/components/activity-tab";
 import { AuthGate } from "@/components/auth-gate";
 import { BlockedProvider } from "@/components/blocked-context";
 import { BlockedTab } from "@/components/blocked-tab";
@@ -107,6 +108,7 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
             <TabsList>
               <TabsTrigger value="queue">Kolejka ({queueTotal})</TabsTrigger>
               <TabsTrigger value="edits">Edycje ({edits.length})</TabsTrigger>
+              <TabsTrigger value="activity">Aktywność</TabsTrigger>
               <TabsTrigger value="points">Punkty</TabsTrigger>
               <TabsTrigger value="content">Wszystkie treści</TabsTrigger>
               <TabsTrigger value="blocked">Zablokowani</TabsTrigger>
@@ -134,6 +136,10 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
             <QueueComments items={comments} error={commentsErr} hideTest={hideTest} />
             <QueueDescriptions items={descs} error={descsErr} hideTest={hideTest} />
             <QueueReports items={reports} error={reportsErr} hideTest={hideTest} />
+          </TabsContent>
+
+          <TabsContent value="activity" className="pt-4">
+            <ActivityTab />
           </TabsContent>
 
           <TabsContent value="edits" className="pt-4">

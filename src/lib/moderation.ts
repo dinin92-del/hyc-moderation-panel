@@ -965,6 +965,12 @@ export async function fetchPhotosForPoint(pointId: string): Promise<PhotoItem[]>
   return fillPhotoAuthors(out);
 }
 
+/** Najnowsze zdjęcia ze wszystkich punktów (każdy status), do zakładki Aktywność. */
+export async function fetchRecentPhotos(take: number = BROWSE_LIMIT): Promise<PhotoItem[]> {
+  const snap = await getDocs(query(collection(db, "photos"), orderBy("createdAt", "desc"), limit(take)));
+  return fillPhotoAuthors(snap.docs.map((d) => mapPhoto(d.data(), d.id)));
+}
+
 /** Zdejmuje zdjęcie ręką moderatora (photoModeratorDelete, status→removed). */
 export async function moderatorDeletePhoto(photoId: string): Promise<void> {
   const fn = httpsCallable(functions, "photoModeratorDelete");

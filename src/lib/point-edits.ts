@@ -1,4 +1,4 @@
-import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "./firebase";
 import { QUEUE_LIMIT } from "./moderation";
@@ -95,4 +95,34 @@ export async function decidePointEdit(
 ): Promise<void> {
   const fn = httpsCallable(functions, "onModeratorPointEditDecision");
   await fn({ editId, approve, expectedAt, reason: reason ?? "" });
+}
+
+export type DecidedEditItem = {
+  id: string;
+  pointId: string;
+  uid: string;
+  authorName: string;
+  /** `approved` albo `rejected`. */
+  status: string;
+  fields: string[];
+  removedPhotos: number;
+  decidedAt: number | null;
+};
+
+/** Rozpatrzone propozycje, najnowsze pierwsze (orderBy samo pomija dokumenty bez `decidedAt`). */
+export async function fetchDecidedEdits(take: number): Promise<DecidedEditItem[]> {
+  const snap = await getDocs(query(collection(db, "pointEdits"), orderBy("decidedAt", "desc"), limit(take)));
+  return snap.docs.map((d) => {
+    const e = mapEdit(d.data(), d.id);
+    return {
+      id: e.id,
+      pointId: e.pointId,
+      uid: e.uid,
+      authorName: e.authorName,
+      status: String(d.data().status ?? ""),
+      fields: Object.keys(e.proposed),
+      removedPhotos: e.removePhotoIds.length,
+      decidedAt: millis(d.data().decidedAt),
+    };
+  });
 }
