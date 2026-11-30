@@ -915,6 +915,8 @@ export type PhotoItem = {
   /** Jak [CommentItem.authorCleared]. */
   authorCleared: boolean;
   authorName: string;
+  /** `imported` = zdjęcie wgrane przez zespół z zewnętrznego źródła; `authorName` to wtedy fotograf, nie konto. */
+  source: string;
   /** `pending` | `uploaded` | `visible` | `removed`. `uploaded` czeka na decyzję. */
   status: string;
   thumbUrl: string;
@@ -941,6 +943,7 @@ function mapPhoto(d: DocumentData, id: string): PhotoItem {
     authorName: typeof d.authorName === "string"
       ? d.authorName.replace(/\s+/g, " ").trim()
       : "",
+    source: d.source === "imported" ? "imported" : "ugc",
     // Nieznany status → pending (ukryty) — śmieć z bazy nie ma się doliczać
     // do żadnej sekcji (apka analogicznie nie pokazuje nieznanych statusów).
     status: PHOTO_STATUSES.has(d.status) ? d.status : "pending",

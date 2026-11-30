@@ -61,7 +61,8 @@ function toRows(photos: PhotoItem[], comments: CommentItem[], edits: DecidedEdit
       kind: "photo",
       at: f.createdAt,
       pointId: f.pointId,
-      author: f.authorName || "Użytkownik",
+      // Importowane: authorName to fotograf ze źródła, nie konto. Dodał zespół.
+      author: f.source === "imported" ? "Zespół Hyc!" : f.authorName || "Użytkownik",
       what: "Nowe zdjęcie",
       state: PHOTO_STATE[f.status] ?? f.status,
     });
@@ -179,7 +180,7 @@ export function ActivityTab() {
                 <TableHead className="w-28">Rodzaj</TableHead>
                 <TableHead>Punkt</TableHead>
                 <TableHead>Treść</TableHead>
-                <TableHead className="w-40">Autor</TableHead>
+                <TableHead className="w-40">Dodał</TableHead>
                 <TableHead className="w-36">Stan</TableHead>
               </TableRow>
             </TableHeader>
