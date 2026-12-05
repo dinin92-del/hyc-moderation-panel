@@ -8,6 +8,7 @@ import {
   setUserBlock,
   unblockUser,
 } from "@/lib/moderation";
+import { requestEditConfirm } from "@/lib/point-edits";
 
 // Lock PER-CEL (nie globalny): różne wiersze działają równolegle, ta sama akcja
 // na tym samym celu jest deduplikowana (double-click / szybki retry).
@@ -117,6 +118,27 @@ export async function actRequestLocationConfirm(
   if (!ok) return;
   await run(`locationConfirm:${pointId}`, "Mail z prośbą o sprawdzenie punktu wysłany",
     () => requestLocationConfirm(pointId, ok.reason), after);
+}
+
+// Mail do autora propozycji zmian z prośbą o potwierdzenie i wyjaśnienie w
+// odpowiedzi. Jak wyżej: nie do cofnięcia, więc przez popup, a niewysłanie to
+// wyjątek z serwera.
+export async function actRequestEditConfirm(
+  editId: string,
+  expectedAt: number | null,
+  authorName: string,
+) {
+  const ok = await confirmDialog({
+    title: "Wysłać prośbę o potwierdzenie zmian?",
+    body: `Autor propozycji (${authorName}) dostanie maila z listą zmian i prośbą o ich ` +
+      "potwierdzenie oraz wyjaśnienie w odpowiedzi. Wiadomość idzie na adres z konta, więc jej " +
+      "nie cofniesz. Kolejną prośbę o tę propozycję wyślesz najwcześniej za 7 dni.",
+    confirmLabel: "Wyślij mail",
+    reason: { label: "Powód (opcjonalny, zostaje w historii, autor go nie zobaczy)" },
+  });
+  if (!ok) return;
+  await run(`editConfirm:${editId}`, "Mail z prośbą o potwierdzenie zmian wysłany",
+    () => requestEditConfirm(editId, expectedAt, ok.reason));
 }
 
 export async function actRestorePoint(pointId: string, pointName: string, after?: () => void) {

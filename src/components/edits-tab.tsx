@@ -15,7 +15,7 @@ import {
 import { useBlocked } from "@/components/blocked-context";
 import { Empty, KebabMenu, QueueError, Section, blockActions } from "@/components/common";
 import { usePointCard } from "@/components/point-card-context";
-import { inFlight } from "@/lib/actions";
+import { actRequestEditConfirm, inFlight } from "@/lib/actions";
 import { confirmDialog } from "@/lib/confirm";
 import { mapLink } from "@/lib/coords";
 import { GASTRO_CHOICE_LABEL, gastroWord } from "@/lib/gastro";
@@ -180,6 +180,7 @@ export function EditsTab({ items, error }: { items: PointEditItem[]; error: stri
                     </Button>
                     <KebabMenu actions={[
                       { label: "Karta punktu", onClick: () => openCard(e.pointId) },
+                      { label: "Poproś o potwierdzenie (email)", onClick: () => actRequestEditConfirm(e.id, e.at, e.authorName) },
                       ...blockActions(e.uid, e.authorName, blocked),
                     ]} />
                   </div>
