@@ -43,6 +43,7 @@ Panel czyta Firestore klientem, a zapisuje wyłącznie przez callable w regionie
 - `moderatorLookupPoints`: nazwa i typ punktu z bazy po CID. Panel łączy zapytania w paczkę.
 - `onModeratorEditPoint`: edycja także punktu bez dokumentu, zakłada nakładkę. Pozycji punktu z bazy nie zmienia.
 - `onModeratorDeletePoint` i `onModeratorRestorePoint`: punkt z bazy dostaje tombstone w `suppressedPoints/{cid}` i da się go przywrócić, przywrócenie wymaga powodu (min. 25 znaków). Punkt UGC znika na stałe.
+- `onModeratorRequestEditConfirm`: mail do autora otwartej propozycji zmian z prośbą o potwierdzenie i wyjaśnienie w odpowiedzi. Raz na 7 dni na wersję propozycji.
 - `onModeratorDecision` z akcją `closeReportsForTarget`: zamyka wszystkie zgłoszenia celu. Zamknięcie zgłoszenia wysyła zgłaszającemu mail z decyzją (trigger `onReportResolved`).
 
 Kartę punktu otwiera parametr `?punkt=<id>` w adresie, więc link do punktu można przekazać innemu moderatorowi. Deploy: najpierw funkcje, potem panel, bo panel woła nowe callable.

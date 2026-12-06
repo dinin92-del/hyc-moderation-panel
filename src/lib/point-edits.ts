@@ -97,6 +97,20 @@ export async function decidePointEdit(
   await fn({ editId, approve, expectedAt, reason: reason ?? "" });
 }
 
+/**
+ * Mail do autora otwartej propozycji z prośbą o potwierdzenie i wyjaśnienie w
+ * odpowiedzi. `expectedAt` jak wyżej. Każde niewysłanie to wyjątek z polskim
+ * komunikatem. Powód zostaje w historii moderacji, autor go nie widzi.
+ */
+export async function requestEditConfirm(
+  editId: string,
+  expectedAt: number | null,
+  reason?: string,
+): Promise<void> {
+  const fn = httpsCallable(functions, "onModeratorRequestEditConfirm");
+  await fn({ editId, expectedAt, reason: reason ?? "" });
+}
+
 export type DecidedEditItem = {
   id: string;
   pointId: string;
