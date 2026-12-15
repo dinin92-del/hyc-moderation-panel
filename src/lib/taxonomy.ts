@@ -44,6 +44,10 @@ export const TAXONOMY_OPTIONS: Array<[code: string, label: string]> = [
   // etykieta „Toaleta", zrzut scripts/taksonomia_etykiety.json). Wybieralny dopiero po
   // wdrożeniu Functions z tym kodem w TAXONOMY_CODES (inaczej backend odrzuci zapis).
   ["toaleta", "Toaleta"],
+  // [2026-12-15] Parkingi: parytet z ShelterType.parking w apce (lib/core/models/shelter.dart,
+  // etykieta „Parking", zrzut scripts/taksonomia_etykiety.json). Wybieralny dopiero po
+  // wdrożeniu Functions z `parking` w TAXONOMY_CODES (wdrożone na PROD 15.12.2026).
+  ["parking", "Parking"],
   ["nieznane", "Typ nieznany"],
 ];
 
