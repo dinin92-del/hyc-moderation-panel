@@ -7,7 +7,6 @@ import { AuthGate } from "@/components/auth-gate";
 import { BlockedProvider } from "@/components/blocked-context";
 import { BlockedTab } from "@/components/blocked-tab";
 import { ConfirmHost } from "@/components/confirm-host";
-import { ContentTab } from "@/components/content-tab";
 import { EditsTab } from "@/components/edits-tab";
 import { EnvSwitch, EnvBanner } from "@/components/env-switch";
 import { PointCardProvider } from "@/components/point-card";
@@ -110,7 +109,6 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
               <TabsTrigger value="edits">Edycje ({edits.length})</TabsTrigger>
               <TabsTrigger value="activity">Aktywność</TabsTrigger>
               <TabsTrigger value="points">Punkty</TabsTrigger>
-              <TabsTrigger value="content">Wszystkie treści</TabsTrigger>
               <TabsTrigger value="blocked">Zablokowani</TabsTrigger>
             </TabsList>
             <Button
@@ -148,10 +146,6 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
 
           <TabsContent value="points" className="pt-4">
             <PointsTab />
-          </TabsContent>
-
-          <TabsContent value="content" className="pt-4">
-            <ContentTab />
           </TabsContent>
 
           <TabsContent value="blocked" className="pt-4">

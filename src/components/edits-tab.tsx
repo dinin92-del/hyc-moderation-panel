@@ -20,7 +20,7 @@ import { confirmDialog } from "@/lib/confirm";
 import { mapLink } from "@/lib/coords";
 import { GASTRO_CHOICE_LABEL, gastroWord } from "@/lib/gastro";
 import { fmtDate } from "@/lib/labels";
-import { fetchPhotosForPoint, type PhotoItem } from "@/lib/moderation";
+import { fetchPhotosForPoint, fetchUserNames, type PhotoItem } from "@/lib/moderation";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { decidePointEdit, type PointEditItem } from "@/lib/point-edits";
 import { SHELTER_TYPE_LABEL } from "@/lib/taxonomy";
@@ -87,6 +87,27 @@ function RemovedPhotos({ pointId, ids }: { pointId: string; ids: string[] }) {
   );
 }
 
+/** Tabela „było / będzie” propozycji; też w rozwinięciu wiersza Aktywności. */
+export function EditDiff({ e }: { e: PointEditItem }) {
+  return (
+    <dl className="space-y-2">
+      {diffRows(e).map((r) => (
+        <div key={r.label}>
+          <dt className="text-xs font-semibold text-muted-foreground">{r.label}</dt>
+          <dd className="whitespace-pre-wrap break-words text-muted-foreground line-through decoration-red-500/60">{r.before}</dd>
+          <dd className="whitespace-pre-wrap break-words">{r.after}</dd>
+        </div>
+      ))}
+      {e.removePhotoIds.length > 0 && (
+        <div>
+          <dt className="text-xs font-semibold text-muted-foreground">Zdjęcia do usunięcia</dt>
+          <dd><RemovedPhotos pointId={e.pointId} ids={e.removePhotoIds} /></dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 async function decide(e: PointEditItem, approve: boolean) {
   const ok = await confirmDialog(approve
     ? {
@@ -120,6 +141,18 @@ async function decide(e: PointEditItem, approve: boolean) {
 export function EditsTab({ items, error }: { items: PointEditItem[]; error: string | null }) {
   const { uids: blocked } = useBlocked();
   const { openCard } = usePointCard();
+  const [names, setNames] = useState<Map<string, string>>(new Map());
+  // Propozycja bez zapisanej nazwy (konto bez nazwy publicznej w chwili zapisu): nazwa z konta.
+  const missingKey = [...new Set(items.filter((e) => !e.authorName && e.uid).map((e) => e.uid))].join("|");
+  useEffect(() => {
+    if (!missingKey) return;
+    let alive = true;
+    fetchUserNames(missingKey.split("|").slice(0, 200))
+      .then((m) => alive && setNames(m))
+      .catch(() => {/* zostaje „Użytkownik” */});
+    return () => { alive = false; };
+  }, [missingKey]);
+  const nameOf = (e: PointEditItem) => e.authorName || names.get(e.uid) || "Użytkownik";
   return (
     <Section title="Zmiany od użytkowników" count={items.length}>
       {error ? (
@@ -141,7 +174,7 @@ export function EditsTab({ items, error }: { items: PointEditItem[]; error: stri
               <TableRow key={e.id}>
                 <TableCell className="align-top text-sm">
                   <div className="flex flex-col gap-1">
-                    <span className="break-words">{e.authorName}</span>
+                    <span className="break-words">{nameOf(e)}</span>
                     <button
                       type="button"
                       className="break-words text-left font-medium underline-offset-2 hover:underline"
@@ -153,21 +186,7 @@ export function EditsTab({ items, error }: { items: PointEditItem[]; error: stri
                   </div>
                 </TableCell>
                 <TableCell className="align-top text-sm">
-                  <dl className="space-y-2">
-                    {diffRows(e).map((r) => (
-                      <div key={r.label}>
-                        <dt className="text-xs font-semibold text-muted-foreground">{r.label}</dt>
-                        <dd className="whitespace-pre-wrap break-words text-muted-foreground line-through decoration-red-500/60">{r.before}</dd>
-                        <dd className="whitespace-pre-wrap break-words">{r.after}</dd>
-                      </div>
-                    ))}
-                    {e.removePhotoIds.length > 0 && (
-                      <div>
-                        <dt className="text-xs font-semibold text-muted-foreground">Zdjęcia do usunięcia</dt>
-                        <dd><RemovedPhotos pointId={e.pointId} ids={e.removePhotoIds} /></dd>
-                      </div>
-                    )}
-                  </dl>
+                  <EditDiff e={e} />
                 </TableCell>
                 <TableCell className="align-top font-mono text-xs text-muted-foreground">{fmtDate(e.at)}</TableCell>
                 <TableCell className="align-top text-right">
@@ -180,8 +199,8 @@ export function EditsTab({ items, error }: { items: PointEditItem[]; error: stri
                     </Button>
                     <KebabMenu actions={[
                       { label: "Karta punktu", onClick: () => openCard(e.pointId) },
-                      { label: "Poproś o potwierdzenie (email)", onClick: () => actRequestEditConfirm(e.id, e.at, e.authorName) },
-                      ...blockActions(e.uid, e.authorName, blocked),
+                      { label: "Poproś o potwierdzenie (email)", onClick: () => actRequestEditConfirm(e.id, e.at, nameOf(e)) },
+                      ...blockActions(e.uid, nameOf(e), blocked),
                     ]} />
                   </div>
                 </TableCell>

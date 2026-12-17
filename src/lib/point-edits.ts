@@ -1,7 +1,7 @@
 import { collection, getDocs, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "./firebase";
-import { QUEUE_LIMIT } from "./moderation";
+import { QUEUE_LIMIT, isSmokeId } from "./moderation";
 
 // Propozycje zmian punktu od użytkowników (`pointEdits`, functions/point_edits.js).
 // Pisze je tylko serwer; panel czyta otwarte i decyduje przez callable.
@@ -51,7 +51,7 @@ function mapEdit(d: Record<string, unknown>, id: string): PointEditItem {
     id,
     pointId: String(d.pointId ?? ""),
     uid: String(d.uid ?? ""),
-    authorName: typeof d.name === "string" && d.name ? d.name : "Użytkownik",
+    authorName: typeof d.name === "string" ? d.name : "",
     base: {
       name: base.name ?? null,
       type: base.type ?? null,
@@ -111,32 +111,25 @@ export async function requestEditConfirm(
   await fn({ editId, expectedAt, reason: reason ?? "" });
 }
 
-export type DecidedEditItem = {
-  id: string;
-  pointId: string;
-  uid: string;
-  authorName: string;
-  /** `approved` albo `rejected`. */
+/** Propozycja w strumieniu Aktywności: każdy status, z flagą testu. */
+export type RecentEditItem = PointEditItem & {
+  /** `open`, `deciding`, `approved`, `rejected` albo `withdrawn`. */
   status: string;
-  fields: string[];
-  removedPhotos: number;
-  decidedAt: number | null;
+  isTest: boolean;
 };
 
-/** Rozpatrzone propozycje, najnowsze pierwsze (orderBy samo pomija dokumenty bez `decidedAt`). */
-export async function fetchDecidedEdits(take: number): Promise<DecidedEditItem[]> {
-  const snap = await getDocs(query(collection(db, "pointEdits"), orderBy("decidedAt", "desc"), limit(take)));
+/**
+ * Najnowsze propozycje po dacie WYSŁANIA (`at` zostaje po decyzji), każdy status.
+ * Jedno pole w `orderBy`, więc bez indeksu złożonego.
+ */
+export async function fetchRecentEdits(take: number): Promise<RecentEditItem[]> {
+  const snap = await getDocs(query(collection(db, "pointEdits"), orderBy("at", "desc"), limit(take)));
   return snap.docs.map((d) => {
-    const e = mapEdit(d.data(), d.id);
+    const data = d.data();
     return {
-      id: e.id,
-      pointId: e.pointId,
-      uid: e.uid,
-      authorName: e.authorName,
-      status: String(d.data().status ?? ""),
-      fields: Object.keys(e.proposed),
-      removedPhotos: e.removePhotoIds.length,
-      decidedAt: millis(d.data().decidedAt),
+      ...mapEdit(data, d.id),
+      status: String(data.status ?? ""),
+      isTest: !!data._test || isSmokeId(String(data.pointId ?? ""), String(data.uid ?? "")),
     };
   });
 }
