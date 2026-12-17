@@ -17,7 +17,8 @@ import { Empty, KebabMenu, QueueError, Section, blockActions } from "@/component
 import { usePointCard } from "@/components/point-card-context";
 import { actRequestEditConfirm, inFlight } from "@/lib/actions";
 import { confirmDialog } from "@/lib/confirm";
-import { mapLink } from "@/lib/coords";
+import { MARKER_COLOR, useMapDialog } from "@/components/map-dialog";
+import type { MapMarker } from "@/components/panel-map";
 import { GASTRO_CHOICE_LABEL, gastroWord } from "@/lib/gastro";
 import { fmtDate } from "@/lib/labels";
 import { fetchPhotosForPoint, type PhotoItem } from "@/lib/moderation";
@@ -30,14 +31,19 @@ type DiffRow = { label: string; before: React.ReactNode; after: React.ReactNode 
 const typeLabel = (t: string | null | undefined) => (t ? SHELTER_TYPE_LABEL[t] ?? t : "—");
 const phoneLabel = (p: string | null | undefined) => (p ? formatPhoneDisplay(p) : "brak");
 
-function coords(lat: number | null | undefined, lon: number | null | undefined) {
+type ShowOnMap = (title: string, markers: MapMarker[]) => void;
+
+// Oba położenia (obecne i proponowane) otwierają tę samą mapę z dwoma znacznikami.
+function coords(lat: number | null | undefined, lon: number | null | undefined, show: () => void) {
   if (lat == null || lon == null) return "—";
-  const href = mapLink(lat, lon);
-  const text = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-  return href ? <a className="underline" href={href} target="_blank" rel="noreferrer">{text}</a> : text;
+  return (
+    <button type="button" className="underline" title="Pokaż na mapie" onClick={show}>
+      {`${lat.toFixed(5)}, ${lon.toFixed(5)}`}
+    </button>
+  );
 }
 
-function diffRows(e: PointEditItem): DiffRow[] {
+function diffRows(e: PointEditItem, showOnMap: ShowOnMap): DiffRow[] {
   const p = e.proposed;
   const rows: DiffRow[] = [];
   if (p.name !== undefined) rows.push({ label: "Nazwa", before: e.base.name || "—", after: p.name });
@@ -47,7 +53,15 @@ function diffRows(e: PointEditItem): DiffRow[] {
     rows.push({ label: "Gastronomia", before: e.base.gastro == null ? GASTRO_CHOICE_LABEL.none : gastroWord(e.base.gastro), after: gastroWord(p.gastro) });
   }
   if (p.lat !== undefined) {
-    rows.push({ label: "Położenie", before: coords(e.base.lat, e.base.lon), after: coords(p.lat, p.lon) });
+    const markers: MapMarker[] = [];
+    if (e.base.lat != null && e.base.lon != null) {
+      markers.push({ lat: e.base.lat, lon: e.base.lon, label: "Obecne położenie", color: MARKER_COLOR.before });
+    }
+    if (p.lat != null && p.lon != null) {
+      markers.push({ lat: p.lat, lon: p.lon, label: "Proponowane położenie", color: MARKER_COLOR.after });
+    }
+    const show = () => showOnMap(e.base.name || "Zmiana położenia", markers);
+    rows.push({ label: "Położenie", before: coords(e.base.lat, e.base.lon, show), after: coords(p.lat, p.lon, show) });
   }
   if (p.description !== undefined) {
     rows.push({ label: "Opis", before: e.base.description || "—", after: p.description ?? "usunięty" });
@@ -120,6 +134,7 @@ async function decide(e: PointEditItem, approve: boolean) {
 export function EditsTab({ items, error }: { items: PointEditItem[]; error: string | null }) {
   const { uids: blocked } = useBlocked();
   const { openCard } = usePointCard();
+  const { showOnMap } = useMapDialog();
   return (
     <Section title="Zmiany od użytkowników" count={items.length}>
       {error ? (
@@ -154,7 +169,7 @@ export function EditsTab({ items, error }: { items: PointEditItem[]; error: stri
                 </TableCell>
                 <TableCell className="align-top text-sm">
                   <dl className="space-y-2">
-                    {diffRows(e).map((r) => (
+                    {diffRows(e, showOnMap).map((r) => (
                       <div key={r.label}>
                         <dt className="text-xs font-semibold text-muted-foreground">{r.label}</dt>
                         <dd className="whitespace-pre-wrap break-words text-muted-foreground line-through decoration-red-500/60">{r.before}</dd>
