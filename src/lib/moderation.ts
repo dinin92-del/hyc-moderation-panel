@@ -219,7 +219,7 @@ function authorFieldCleared(d: DocumentData, field: string): boolean {
 
 // Tylko id/uid (nadawane przez system). Nigdy authorName: to wyświetlana nazwa wybierana przez usera,
 // więc „SMOKE…” w nazwie ukryłoby prawdziwe wpisy przed moderatorem przy „Ukryj testowe”.
-function isSmokeId(...ids: (string | null | undefined)[]): boolean {
+export function isSmokeId(...ids: (string | null | undefined)[]): boolean {
   return ids.some((id) => typeof id === "string" && id.startsWith("SMOKE"));
 }
 
@@ -547,17 +547,6 @@ export async function fetchUserNames(uids: string[]): Promise<Map<string, string
     if (s && typeof name === "string" && name.trim() !== "") out.set(s.id, name);
   }
   return out;
-}
-
-/**
- * Punkty po ID — do WYŚWIETLENIA NAZWY przy komentarzu/zgłoszeniu, którego
- * rodzic nie zmieścił się w [fetchAllPoints]. Bez tego wiersz pokazuje gołe
- * `UGC:...` zamiast nazwy, którą user widzi w aplikacji. Brakujące dokumenty
- * (punkt usunięty) po prostu nie wracają.
- */
-export async function fetchPointsByIds(ids: string[]): Promise<DescriptionItem[]> {
-  const points = await Promise.all(ids.map((id) => fetchDescriptionById(id).catch(() => null)));
-  return points.filter((p) => p !== null);
 }
 
 /** Wszystkie zgłoszenia (otwarte i zamknięte), najnowsze pierwsze. */
@@ -923,6 +912,11 @@ export type PhotoItem = {
   fullUrl: string;
   createdAt: number | null;
   removedByModerator: boolean;
+  /** Zdjęcie z komentarza: publikuje je decyzja o komentarzu. */
+  commentId: string | null;
+  /** Partia jednej wizyty (zdjęcia dodane razem). Brak u starych klientów. */
+  batchId: string | null;
+  isTest: boolean;
 };
 
 /** Obrona w głąb: adres idzie w `href`/`src`, więc wpuszczamy tylko https. */
@@ -951,6 +945,9 @@ function mapPhoto(d: DocumentData, id: string): PhotoItem {
     fullUrl: httpsOnly(d.fullUrl),
     createdAt: millis(d.createdAt),
     removedByModerator: !!d.removedByModerator,
+    commentId: typeof d.commentId === "string" ? d.commentId : null,
+    batchId: typeof d.batchId === "string" ? d.batchId : null,
+    isTest: !!d._test || isSmokeId(d.pointId, d.commentId, d.authorUid),
   };
 }
 
@@ -968,10 +965,19 @@ export async function fetchPhotosForPoint(pointId: string): Promise<PhotoItem[]>
   return fillPhotoAuthors(out);
 }
 
-/** Najnowsze zdjęcia ze wszystkich punktów (każdy status), do zakładki Aktywność. */
+/**
+ * Najnowsze zdjęcia ze wszystkich punktów (każdy status), do zakładki Aktywność.
+ * Drugie zapytanie bierze same zdjęcia od użytkowników, bo hurtowy import zespołu
+ * (setki zdjęć jednego dnia) wypychał je poza limit. Bez `orderBy`, więc bez indeksu
+ * złożonego; kolejność i tak układa lista. Stare dokumenty bez `source` łapie pierwsze.
+ */
 export async function fetchRecentPhotos(take: number = BROWSE_LIMIT): Promise<PhotoItem[]> {
-  const snap = await getDocs(query(collection(db, "photos"), orderBy("createdAt", "desc"), limit(take)));
-  return fillPhotoAuthors(snap.docs.map((d) => mapPhoto(d.data(), d.id)));
+  const [recent, ugc] = await Promise.all([
+    getDocs(query(collection(db, "photos"), orderBy("createdAt", "desc"), limit(take))),
+    getDocs(query(collection(db, "photos"), where("source", "==", "ugc"), limit(take))),
+  ]);
+  const byId = new Map([...recent.docs, ...ugc.docs].map((d) => [d.id, mapPhoto(d.data(), d.id)]));
+  return fillPhotoAuthors([...byId.values()].sort(byNewest));
 }
 
 /** Zdejmuje zdjęcie ręką moderatora (photoModeratorDelete, status→removed). */

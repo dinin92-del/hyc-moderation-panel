@@ -12,6 +12,30 @@ const PHOTO_STATUS_LABEL: Record<string, string> = {
   pending: "Przesyłane",
 };
 
+/** Pyta o potwierdzenie i zdejmuje zdjęcie. `true` = zdjęte. */
+export async function removePhoto(f: PhotoItem): Promise<boolean> {
+  const ok = await confirmDialog({
+    title: `Usunąć zdjęcie autorstwa „${f.authorName || "Użytkownik"}"?`,
+    body: "Zniknie z aplikacji.",
+    confirmLabel: "Usuń zdjęcie",
+    destructive: true,
+  });
+  if (!ok) return false;
+  const key = `photo:${f.id}`;
+  if (inFlight.has(key)) return false;
+  inFlight.add(key);
+  try {
+    await moderatorDeletePhoto(f.id);
+    toast.success("Zdjęcie usunięte");
+    return true;
+  } catch (e) {
+    toast.error("Nie udało się: " + (e instanceof Error ? e.message : "błąd"));
+    return false;
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
 function usePhotos(pointId: string) {
   const [photos, setPhotos] = useState<PhotoItem[] | null>(null);
   // Zdjęcia zdjęte w tej sesji — optymistyczne zejście z listy bez refetcha.
@@ -27,25 +51,7 @@ function usePhotos(pointId: string) {
   }, [pointId]);
 
   async function remove(f: PhotoItem) {
-    const ok = await confirmDialog({
-      title: `Usunąć zdjęcie autorstwa „${f.authorName || "Użytkownik"}"?`,
-      body: "Zniknie z aplikacji.",
-      confirmLabel: "Usuń zdjęcie",
-      destructive: true,
-    });
-    if (!ok) return;
-    const key = `photo:${f.id}`;
-    if (inFlight.has(key)) return;
-    inFlight.add(key);
-    try {
-      await moderatorDeletePhoto(f.id);
-      setGone((g) => new Set(g).add(f.id));
-      toast.success("Zdjęcie usunięte");
-    } catch (e) {
-      toast.error("Nie udało się: " + (e instanceof Error ? e.message : "błąd"));
-    } finally {
-      inFlight.delete(key);
-    }
+    if (await removePhoto(f)) setGone((g) => new Set(g).add(f.id));
   }
 
   return { photos, gone, remove };

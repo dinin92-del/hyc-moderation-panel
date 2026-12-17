@@ -235,10 +235,27 @@ export function FilterChips<T extends string>({
 // Nazwę podaje wywołujący (przez `nameOf`, z fallbackiem „Użytkownik" jak w
 // aplikacji). uid trafia tu WYŁĄCZNIE do tooltipa — kolumna ma pokazywać
 // człowieka, a nie identyfikator bazy; surowy uid był nieczytelny i mylił.
-export function AuthorCell({ name, uid, blocked }: { name: string; uid: string; blocked: boolean }) {
+export function AuthorCell({ name, uid, blocked, onPick }: {
+  name: string;
+  uid: string;
+  blocked: boolean;
+  /** Klik w nazwę zawęża listę do tej osoby (Aktywność). */
+  onPick?: () => void;
+}) {
   return (
     <div className="flex flex-col gap-1" title={uid || undefined}>
-      <span className="break-words">{name}</span>
+      {onPick && uid ? (
+        <button
+          type="button"
+          className="break-words text-left underline-offset-2 hover:underline"
+          title="Pokaż tylko tę osobę"
+          onClick={onPick}
+        >
+          {name}
+        </button>
+      ) : (
+        <span className="break-words">{name}</span>
+      )}
       {blocked && (
         <span className="inline-flex w-fit items-center rounded border border-red-300 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
           zablokowany
