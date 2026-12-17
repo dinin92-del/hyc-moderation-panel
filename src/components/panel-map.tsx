@@ -337,7 +337,8 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
             </div>
           );
         })}
-        {loading && <span role="status" className="text-xs text-muted-foreground">Ładowanie punktów…</span>}
+        {/* Zawsze zajmuje miejsce: zawijanie tekstu zmieniałoby wysokość mapy, a to woła `moveend` i kolejne pobranie. */}
+        <span role="status" className={`text-xs text-muted-foreground ${loading ? "" : "invisible"}`}>Ładowanie punktów…</span>
       </div>
 
       {expanded && (
