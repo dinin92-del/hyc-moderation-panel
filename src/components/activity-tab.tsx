@@ -50,7 +50,7 @@ import {
 } from "@/lib/moderation";
 import { fetchRecentEdits, type RecentEditItem } from "@/lib/point-edits";
 import { CATEGORY_LABEL, FIELD_LABEL, FLAG_LABEL, TARGET_LABEL, fmtDate } from "@/lib/labels";
-import { mapLink } from "@/lib/coords";
+import { showOnMapActions, useMapDialog } from "@/components/map-dialog";
 import { SHELTER_TYPE_LABEL } from "@/lib/taxonomy";
 import { useAssetRows } from "@/components/use-asset-rows";
 import { act, actDeletePoint, actDismissReports, actHide, closeTargetReports } from "@/lib/actions";
@@ -594,6 +594,7 @@ function ContentRow({
   pickAuthor: (uid: string, name: string) => void;
 }) {
   const { openCard, openEdit } = usePointCard();
+  const mapDialog = useMapDialog();
   const [open, setOpen] = useState(false);
   // Cel zgłoszenia — doładowywany w TLE tylko dla OTWARTYCH zgłoszeń (akcje na
   // celu). Zamknięte zgłoszenie jest zapisem historycznym, bez akcji.
@@ -716,7 +717,7 @@ function ContentRow({
         { label: "Karta punktu", onClick: () => openCard(p.pointId) },
         { label: "Edytuj punkt", onClick: () => openEdit(p.pointId, reload) },
         ...locationConfirmActions(p, reload),
-        ...(mapLink(p.lat, p.lon) ? [{ label: "Pokaż na mapie", href: mapLink(p.lat, p.lon)! }] : []),
+        ...showOnMapActions(mapDialog, p.lat, p.lon, p.name),
         ...(isPanelPoint ? [] : blockActions(p.authorUid, p.authorName, blocked, undefined,
           opisInny ? "Zablokuj autora punktu" : undefined)),
         // ⛔ Osobna pozycja, gdy opis jest CUDZY: bez niej „Zablokuj autora"
@@ -760,7 +761,7 @@ function ContentRow({
               onClick: () => actHide({ action: "rejectComment", pointId: c.pointId, commentId: c.commentId }, "komentarz", "Ukryto", reload),
             }]
           : []),
-        ...(parent && mapLink(parent.lat, parent.lon) ? [{ label: "Pokaż na mapie", href: mapLink(parent.lat, parent.lon)! }] : []),
+        ...(parent ? showOnMapActions(mapDialog, parent.lat, parent.lon, parent.name) : []),
         ...blockActions(c.authorUid, c.authorName, blocked),
       ];
       historyPointId = c.pointId;
@@ -792,7 +793,7 @@ function ContentRow({
       state = <span className="text-xs">{states.join(", ")}</span>;
       kebab = [
         ...(item.pointId ? [{ label: "Karta punktu", onClick: () => openCard(item.pointId) }] : []),
-        ...(parent && mapLink(parent.lat, parent.lon) ? [{ label: "Pokaż na mapie", href: mapLink(parent.lat, parent.lon)! }] : []),
+        ...(parent ? showOnMapActions(mapDialog, parent.lat, parent.lon, parent.name) : []),
         ...(imported ? [] : blockActions(f.authorUid, name, blocked)),
       ];
       historyPointId = item.pointId;
@@ -813,7 +814,7 @@ function ContentRow({
       state = <span className="text-xs">{EDIT_STATE[e.status] ?? e.status}</span>;
       kebab = [
         { label: "Karta punktu", onClick: () => openCard(e.pointId) },
-        ...(parent && mapLink(parent.lat, parent.lon) ? [{ label: "Pokaż na mapie", href: mapLink(parent.lat, parent.lon)! }] : []),
+        ...(parent ? showOnMapActions(mapDialog, parent.lat, parent.lon, parent.name) : []),
         ...blockActions(e.uid, name, blocked),
       ];
       historyPointId = e.pointId;
@@ -871,7 +872,7 @@ function ContentRow({
                 // Opublikuj/Ukryj opis usunięte tu też — edycja punktu zamyka
                 // zgłoszenie przez onSaved, więc alternatywna droga zostaje.
                 { label: "Edytuj punkt", onClick: () => openEdit(r.pointId, closeActioned) },
-                ...(mapLink(p.lat, p.lon) ? [{ label: "Pokaż na mapie", href: mapLink(p.lat, p.lon)! }] : []),
+                ...showOnMapActions(mapDialog, p.lat, p.lon, p.name),
                 // Parytet z wierszem opisu: autora da się zablokować także z
                 // poziomu zgłoszenia (chyba że to wpis panelu). ⛔ Zgłoszenie
                 // o celu `description` dotyczy OPISU, więc blokada musi trafić
@@ -897,7 +898,7 @@ function ContentRow({
         const parent = pointById.get(r.pointId);
         kebab = [
           { label: "Karta punktu", onClick: () => openCard(r.pointId) },
-          ...(parent && mapLink(parent.lat, parent.lon) ? [{ label: "Pokaż na mapie", href: mapLink(parent.lat, parent.lon)! }] : []),
+          ...(parent ? showOnMapActions(mapDialog, parent.lat, parent.lon, parent.name) : []),
         ];
       }
       historyPointId = r.pointId;

@@ -9,6 +9,8 @@ import { BlockedTab } from "@/components/blocked-tab";
 import { ConfirmHost } from "@/components/confirm-host";
 import { EditsTab } from "@/components/edits-tab";
 import { EnvSwitch, EnvBanner } from "@/components/env-switch";
+import { MapDialogHost, MapDialogProvider } from "@/components/map-dialog";
+import { MapTab } from "@/components/map-tab";
 import { PointCardProvider } from "@/components/point-card";
 import { AddPointDialog } from "@/components/point-forms";
 import { PointsTab } from "@/components/points-tab";
@@ -32,9 +34,12 @@ export default function Home() {
     <AuthGate>
       {({ user, signOut }) => (
         <BlockedProvider>
-          <PointCardProvider>
-            <Panel email={user.email ?? ""} signOut={signOut} />
-          </PointCardProvider>
+          <MapDialogProvider>
+            <PointCardProvider>
+              <Panel email={user.email ?? ""} signOut={signOut} />
+              <MapDialogHost />
+            </PointCardProvider>
+          </MapDialogProvider>
           <ConfirmHost />
         </BlockedProvider>
       )}
@@ -109,6 +114,7 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
               <TabsTrigger value="edits">Edycje ({edits.length})</TabsTrigger>
               <TabsTrigger value="activity">Aktywność</TabsTrigger>
               <TabsTrigger value="points">Punkty</TabsTrigger>
+              <TabsTrigger value="map">Mapa</TabsTrigger>
               <TabsTrigger value="blocked">Zablokowani</TabsTrigger>
             </TabsList>
             <Button
@@ -146,6 +152,10 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
 
           <TabsContent value="points" className="pt-4">
             <PointsTab />
+          </TabsContent>
+
+          <TabsContent value="map" className="pt-4">
+            <MapTab />
           </TabsContent>
 
           <TabsContent value="blocked" className="pt-4">
