@@ -42,7 +42,7 @@ import { CATEGORY_LABEL, FLAG_LABEL, TARGET_LABEL, fmtAge, fmtDate } from "@/lib
 import { SHELTER_TYPE_LABEL } from "@/lib/taxonomy";
 import { visibleAttrs } from "@/lib/point-attrs";
 import { useAssetRows } from "@/components/use-asset-rows";
-import { mapLink } from "@/lib/coords";
+import { showOnMapActions, useMapDialog } from "@/components/map-dialog";
 import {
   act,
   actDeletePoint,
@@ -168,6 +168,7 @@ export function QueueDescriptions({ items, error, hideTest }: { items: Descripti
   const visible = hideTest ? rows.filter((p) => !p.isTest) : rows;
   const { uids: blocked } = useBlocked();
   const { openCard, openEdit } = usePointCard();
+  const mapDialog = useMapDialog();
   return (
     <Section title="Opisy i uzupełnienia do sprawdzenia" count={visible.length} truncated={items.length}>
       {error ? (
@@ -239,9 +240,7 @@ export function QueueDescriptions({ items, error, hideTest }: { items: Descripti
                             variant: "destructive",
                             onClick: () => actDeletePoint(p.pointId, p.name),
                           },
-                          ...(mapLink(p.lat, p.lon)
-                            ? [{ label: "Pokaż na mapie", href: mapLink(p.lat, p.lon)! }]
-                            : []),
+                          ...showOnMapActions(mapDialog, p.lat, p.lon, p.name),
                         ]}
                       />
                     </div>
@@ -408,6 +407,7 @@ const EDIT_FLAGS = new Set(["zla_kategoria", "zly_opis", "bledne_dane"]);
 function ReportActions({ group, target, isComment }: { group: ReportGroup; target: CommentItem | DescriptionItem | null | undefined; isComment: boolean }) {
   const { uids: blocked } = useBlocked();
   const { openCard, openEdit } = usePointCard();
+  const mapDialog = useMapDialog();
   const { pointId, commentId } = group;
   const c = target && isComment ? (target as CommentItem) : null;
   const p = target && !isComment ? (target as DescriptionItem) : null;
@@ -432,7 +432,7 @@ function ReportActions({ group, target, isComment }: { group: ReportGroup; targe
               onClick: () => actHide({ action: "rejectDescription", pointId }, "opis", "Opis ukryty", closeActioned),
             }]
       : []),
-    ...(p && mapLink(p.lat, p.lon) ? [{ label: "Pokaż na mapie", href: mapLink(p.lat, p.lon)! }] : []),
+    ...(p ? showOnMapActions(mapDialog, p.lat, p.lon, p.name) : []),
   ];
 
   return (

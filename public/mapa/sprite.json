@@ -1,0 +1,373 @@
+{
+  "aerialway_station": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 0
+  },
+  "archaeological_site": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 16
+  },
+  "artwork": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 32
+  },
+  "attraction": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 48
+  },
+  "bench": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 64
+  },
+  "bus_stop": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1008,
+    "y": 80
+  },
+  "castle": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 96
+  },
+  "cave_entrance": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 976,
+    "y": 336
+  },
+  "cross": {
+    "height": 9,
+    "pixelRatio": 1,
+    "width": 9,
+    "x": 988,
+    "y": 373
+  },
+  "drabina": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 112
+  },
+  "firepit": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 128
+  },
+  "fuel": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 144
+  },
+  "guidepost": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 160
+  },
+  "halt": {
+    "height": 13,
+    "pixelRatio": 1,
+    "width": 13,
+    "x": 976,
+    "y": 350
+  },
+  "hospital": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 176
+  },
+  "information": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 192
+  },
+  "mast": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 208
+  },
+  "memorial": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 224
+  },
+  "monument": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 240
+  },
+  "museum": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 256
+  },
+  "parking": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 272
+  },
+  "peak": {
+    "height": 8,
+    "pixelRatio": 1,
+    "width": 8,
+    "x": 997,
+    "y": 373
+  },
+  "place_of_worship": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 288
+  },
+  "saddle": {
+    "height": 12,
+    "pixelRatio": 1,
+    "width": 12,
+    "x": 976,
+    "y": 363
+  },
+  "station": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 304
+  },
+  "toilets": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 1004,
+    "y": 320
+  },
+  "tower": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 960,
+    "y": 336
+  },
+  "viewpoint": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 960,
+    "y": 352
+  },
+  "waterfall": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 990,
+    "y": 336
+  },
+  "wayside_cross": {
+    "height": 9,
+    "pixelRatio": 1,
+    "width": 9,
+    "x": 976,
+    "y": 375
+  },
+  "wayside_shrine": {
+    "height": 16,
+    "pixelRatio": 1,
+    "width": 16,
+    "x": 960,
+    "y": 368
+  },
+  "wzor_bare_rock": {
+    "height": 128,
+    "pixelRatio": 1,
+    "width": 128,
+    "x": 768,
+    "y": 384
+  },
+  "wzor_bare_rock_z16": {
+    "height": 96,
+    "pixelRatio": 1,
+    "width": 96,
+    "x": 896,
+    "y": 492
+  },
+  "wzor_bare_rock_z17": {
+    "height": 96,
+    "pixelRatio": 1,
+    "width": 96,
+    "x": 0,
+    "y": 448
+  },
+  "wzor_cemetery": {
+    "height": 32,
+    "pixelRatio": 1,
+    "width": 32,
+    "x": 992,
+    "y": 492
+  },
+  "wzor_cemetery_z16": {
+    "height": 48,
+    "pixelRatio": 1,
+    "width": 48,
+    "x": 960,
+    "y": 0
+  },
+  "wzor_cemetery_z17": {
+    "height": 72,
+    "pixelRatio": 1,
+    "width": 72,
+    "x": 192,
+    "y": 448
+  },
+  "wzor_lancuch": {
+    "height": 10,
+    "pixelRatio": 1,
+    "width": 13,
+    "x": 988,
+    "y": 363
+  },
+  "wzor_scree": {
+    "height": 96,
+    "pixelRatio": 1,
+    "width": 96,
+    "x": 96,
+    "y": 448
+  },
+  "wzor_scree_z16": {
+    "height": 72,
+    "pixelRatio": 1,
+    "width": 72,
+    "x": 264,
+    "y": 448
+  },
+  "wzor_scree_z17": {
+    "height": 72,
+    "pixelRatio": 1,
+    "width": 72,
+    "x": 336,
+    "y": 448
+  },
+  "wzor_scrub": {
+    "height": 256,
+    "pixelRatio": 1,
+    "width": 256,
+    "x": 0,
+    "y": 0
+  },
+  "wzor_scrub_z16": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 768,
+    "y": 0
+  },
+  "wzor_scrub_z17": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 768,
+    "y": 192
+  },
+  "wzor_vineyard": {
+    "height": 48,
+    "pixelRatio": 1,
+    "width": 48,
+    "x": 960,
+    "y": 48
+  },
+  "wzor_vineyard_z16": {
+    "height": 72,
+    "pixelRatio": 1,
+    "width": 72,
+    "x": 408,
+    "y": 448
+  },
+  "wzor_vineyard_z17": {
+    "height": 108,
+    "pixelRatio": 1,
+    "width": 108,
+    "x": 896,
+    "y": 384
+  },
+  "wzor_wetland": {
+    "height": 256,
+    "pixelRatio": 1,
+    "width": 256,
+    "x": 256,
+    "y": 0
+  },
+  "wzor_wetland_z16": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 0,
+    "y": 256
+  },
+  "wzor_wetland_z17": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 192,
+    "y": 256
+  },
+  "wzor_wood": {
+    "height": 256,
+    "pixelRatio": 1,
+    "width": 256,
+    "x": 512,
+    "y": 0
+  },
+  "wzor_wood_z16": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 384,
+    "y": 256
+  },
+  "wzor_wood_z17": {
+    "height": 192,
+    "pixelRatio": 1,
+    "width": 192,
+    "x": 576,
+    "y": 256
+  }
+}

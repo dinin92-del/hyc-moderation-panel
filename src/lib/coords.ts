@@ -1,8 +1,3 @@
-export function mapLink(lat: number | null, lon: number | null): string | undefined {
-  if (lat === null || lon === null) return undefined;
-  return `https://mapy.cz/turisticka?x=${lon}&y=${lat}&z=16`;
-}
-
 /** Bounding box PL + pas 50 km (zasięg danych). Poza nim = ostrzeżenie, nie blokada. */
 export const PL_BBOX = { latMin: 48.4, latMax: 55.5, lonMin: 13.3, lonMax: 25.0 };
 

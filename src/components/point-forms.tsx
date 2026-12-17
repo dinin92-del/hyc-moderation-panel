@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -22,7 +21,8 @@ import {
   type PointCreateFields,
   type PointEditFields,
 } from "@/lib/moderation";
-import { PL_BBOX, mapLink, parseLatLon, toNumber } from "@/lib/coords";
+import { PL_BBOX, parseLatLon, toNumber } from "@/lib/coords";
+import { MARKER_COLOR, useMapDialog } from "@/components/map-dialog";
 import { SHELTER_TYPE_LABEL, TAXONOMY_OPTIONS } from "@/lib/taxonomy";
 import { formatPhoneDisplay } from "@/lib/phone";
 import {
@@ -259,6 +259,7 @@ export function PointEditDialog({ point, onClose, onSaved }: { point: Descriptio
  * Dodane punkty widać w „Wszystkie treści" jako „Nowy punkt".
  */
 function AddPointForm() {
+  const mapDialog = useMapDialog();
   const [name, setName] = useState("");
   const [type, setType] = useState("");
   const [lat, setLat] = useState("");
@@ -386,14 +387,15 @@ function AddPointForm() {
             </p>
           )}
           {coordsOk && (
-            <a
+            <button
+              type="button"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground underline"
-              href={mapLink(latNum, lonNum)}
-              target="_blank"
-              rel="noreferrer"
+              onClick={() => mapDialog.showOnMap(name.trim() || "Nowy punkt", [
+                { lat: latNum, lon: lonNum, label: name.trim() || "Nowy punkt", color: MARKER_COLOR.subject },
+              ])}
             >
-              Sprawdź na mapie <ExternalLink className="h-3 w-3" />
-            </a>
+              Sprawdź na mapie
+            </button>
           )}
 
           <label className="block space-y-1 text-sm">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ExternalLink, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StateBadge, StatusBadge } from "@/components/state-badge";
@@ -27,7 +27,7 @@ import {
   actRestorePoint,
   closeTargetReports,
 } from "@/lib/actions";
-import { mapLink } from "@/lib/coords";
+import { MARKER_COLOR, useMapDialog } from "@/components/map-dialog";
 import {
   CATEGORY_LABEL,
   FLAG_LABEL,
@@ -218,6 +218,7 @@ function ReportsBlock({ pointId, reports, reload }: { pointId: string; reports: 
 
 function PointCard({ pointId, onClose }: { pointId: string; onClose: () => void }) {
   const { uids: blocked } = useBlocked();
+  const mapDialog = useMapDialog();
   // undefined = ładowanie, null = punktu nie ma.
   const [point, setPoint] = useState<DescriptionItem | null | undefined>(undefined);
   const [suppressed, setSuppressed] = useState(false);
@@ -308,15 +309,16 @@ function PointCard({ pointId, onClose }: { pointId: string; onClose: () => void 
                   Usuń
                 </Button>
               )}
-              {mapLink(point.lat, point.lon) && (
-                <a
+              {point.lat != null && point.lon != null && (
+                <button
+                  type="button"
                   className="inline-flex items-center gap-1 text-xs text-muted-foreground underline"
-                  href={mapLink(point.lat, point.lon)}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() => mapDialog.showOnMap(point.name || "Punkt", [
+                    { lat: point.lat!, lon: point.lon!, label: point.name || "Punkt", color: MARKER_COLOR.subject },
+                  ])}
                 >
-                  Pokaż na mapie <ExternalLink className="h-3 w-3" />
-                </a>
+                  Pokaż na mapie
+                </button>
               )}
               <KebabMenu actions={[
                 ...locationConfirmActions(point, reload),
