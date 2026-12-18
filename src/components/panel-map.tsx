@@ -60,8 +60,13 @@ const categoryColorExpression = (): maplibregl.ExpressionSpecification => [
   MAP_FALLBACK_COLOR,
 ] as unknown as maplibregl.ExpressionSpecification;
 
+/** MapLibre rzuca wyjątek na współrzędnej spoza zakresu albo NaN, więc zły znacznik odpada, zanim dotrze do mapy. */
+const validMarker = (m: MapMarker) =>
+  Number.isFinite(m.lat) && Number.isFinite(m.lon) && Math.abs(m.lat) <= 90 && Math.abs(m.lon) <= 180;
+
 /** Mapa otwarta ze znacznikami startuje od razu na nich, bez ładowania kafli cudzego widoku. */
-function initialCamera(markers: MapMarker[] | undefined) {
+function initialCamera(all: MapMarker[] | undefined) {
+  const markers = all?.filter(validMarker);
   if (!markers?.length) {
     return { center: lastView?.center ?? DEFAULT_VIEW.center, zoom: lastView?.zoom ?? DEFAULT_VIEW.zoom };
   }
@@ -198,7 +203,7 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
           dragRotate: false,
         });
       } catch (e) {
-        // Brak WebGL (wyłączona akceleracja, zdalny pulpit) albo zły znacznik: bez tego mapa wisiałaby na „Ładowanie mapy…”.
+        // Najczęściej brak WebGL (wyłączona akceleracja, zdalny pulpit): bez tego mapa wisiałaby na „Ładowanie mapy…”.
         clearTimeout(loadTimeout);
         console.error("Mapa: start", e);
         setMapError("Nie udało się uruchomić mapy. Sprawdź, czy przeglądarka ma włączoną akcelerację sprzętową (WebGL), i odśwież stronę.");
@@ -282,7 +287,7 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    const list: MapMarker[] = JSON.parse(markersKey);
+    const list: MapMarker[] = (JSON.parse(markersKey) as MapMarker[]).filter(validMarker);
     if (list.length === 0) return;
     const created = list.map((m) => {
       const marker = new maplibregl.Marker({ color: m.color }).setLngLat([m.lon, m.lat]).addTo(map);
@@ -335,7 +340,8 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
                 }}
               >
                 {cat.label}
-                {counts && <span className="tabular-nums opacity-80">{total}</span>}
+                {/* Zawsze w DOM i stałej szerokości: pojawienie się albo zmiana liczby cyfr przestawiałaby zawijanie czipów, a to zmienia wysokość mapy (resize woła `moveend`). */}
+                <span className={`inline-block min-w-[5ch] text-right tabular-nums opacity-80 ${counts ? "" : "invisible"}`}>{total}</span>
               </button>
               <button
                 type="button"
@@ -377,29 +383,29 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
           `moveend` i zbędne pobranie (każde kosztuje serwer). */}
       <div className="relative flex min-h-72 flex-1 flex-col">
         <div ref={container} className="min-h-0 flex-1 overflow-hidden rounded-lg border" />
-        <div className="pointer-events-none absolute left-2 right-14 top-2 z-10 flex flex-col items-start gap-2">
+        <div aria-live="polite" className="pointer-events-none absolute left-2 right-14 top-2 z-10 flex flex-col items-start gap-2">
           {mapError && (
-            <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-background px-3 py-2 text-sm text-destructive shadow-sm">
-              <span>⚠</span>
+            <div role="alert" className="pointer-events-auto flex items-start gap-2 rounded-md border border-destructive/40 bg-background px-3 py-2 text-sm text-destructive shadow-sm">
+              <span aria-hidden="true">⚠</span>
               <span>{mapError}</span>
             </div>
           )}
           {fetchError && (
             <div role="alert" className="pointer-events-auto flex items-center gap-3 rounded-md border border-destructive/40 bg-background px-3 py-2 text-sm text-destructive shadow-sm">
-              <span>⚠ Nie udało się wczytać punktów: {fetchError}</span>
+              <span><span aria-hidden="true">⚠ </span>Nie udało się wczytać punktów: {fetchError}</span>
               <Button size="sm" variant="outline" className="h-7" onClick={() => schedule(0)}>Ponów</Button>
             </div>
           )}
           {!mapLoaded && !mapError && (
-            <p role="status" className="rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground shadow-sm">Ładowanie mapy…</p>
+            <p className="rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground shadow-sm">Ładowanie mapy…</p>
           )}
           {zoomedOut && !mapError && (
-            <p role="status" className="rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground shadow-sm">
+            <p className="rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground shadow-sm">
               Przybliż mapę, żeby zobaczyć punkty.
             </p>
           )}
           {truncated !== null && (
-            <p role="status" className="rounded-md border border-amber-500/40 bg-background px-3 py-2 text-sm text-amber-700 shadow-sm dark:text-amber-500">
+            <p className="rounded-md border border-amber-500/40 bg-background px-3 py-2 text-sm text-amber-700 shadow-sm dark:text-amber-500">
               W tym widoku jest {truncated} wybranych punktów, za dużo na mapę. Przybliż albo odznacz kategorie.
             </p>
           )}
