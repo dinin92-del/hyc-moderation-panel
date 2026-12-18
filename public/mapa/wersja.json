@@ -1,8 +1,8 @@
 {
   "opis": "Styl mapy apki Hyc! dla panelu moderatora. Generuje scripts/wektor/styl/eksport_stylu_panelu.py w repo hyc_do_budy, nie edytuj ręcznie.",
-  "szablon_sha256": "c1ede69ec0002243d4d14385d63c7d8987fa2bd3bd38667a650899c625222339",
+  "szablon_sha256": "3b0e5290f18741ddbefda2ce43c283a5b5538704cf7cd98e2ecec3cf18d93f6c",
   "tile_defines_sha256": "493a655ac90a52600a10679a652ae3ddf4a1cba68fbe1cb30953e52459a6ed06",
-  "styl_sha256": "7b78a27f3121ca7f8b3afd429c931d1c3c0e47c2092999fb283bb0c131f1e191",
+  "styl_sha256": "37429909698b6a9d21a3dc4401c5553385e6a4e50cd63c29d1430c92a46cf781",
   "sprite_sha256": {
     "sprite.json": "fb9c3a1ccd8a25e34fab587cf23dd65d0c1833a0133db2973ae1d041cc2f937f",
     "sprite.png": "29b7e5a9053c18ece019940c8aa64dc251736f354e7bce3c367d202b070b6271",
