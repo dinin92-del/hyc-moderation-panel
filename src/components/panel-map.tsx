@@ -44,6 +44,15 @@ const ATTRIBUTION =
 // Ostatni widok przeżywa przełączanie zakładek i zamknięcie okna z mapą.
 let lastView: { center: [number, number]; zoom: number } | null = null;
 
+type Fetched = { bbox: [number, number, number, number]; zoom: number };
+
+/** Zmiana rozmiaru kontenera też woła `moveend` (MapLibre): widok w całości objęty ostatnim pobraniem nie pyta serwera. */
+function isCovered(map: maplibregl.Map, last: Fetched | null) {
+  if (!last || Math.abs(map.getZoom() - last.zoom) > 1e-6) return false;
+  const b = map.getBounds();
+  return b.getWest() >= last.bbox[0] && b.getSouth() >= last.bbox[1] && b.getEast() <= last.bbox[2] && b.getNorth() <= last.bbox[3];
+}
+
 const categoryColorExpression = (): maplibregl.ExpressionSpecification => [
   "match",
   ["get", "kat"],
@@ -67,6 +76,7 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef(0);
+  const lastFetch = useRef<Fetched | null>(null);
   const onOpenPointRef = useRef(onOpenPoint);
   useEffect(() => { onOpenPointRef.current = onOpenPoint; }, [onOpenPoint]);
   // Mapa ze znacznikami ma widok wskazany z zewnątrz: nie nadpisuje zapamiętanego widoku zakładki.
@@ -92,6 +102,7 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
     if (!map) return;
     const id = ++requestId.current;
     if (map.getZoom() < MIN_FETCH_ZOOM) {
+      lastFetch.current = null;
       (map.getSource(POINTS_SOURCE) as maplibregl.GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: [] });
       setZoomedOut(true);
       setCounts(null);
@@ -106,12 +117,14 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
     const bbox: [number, number, number, number] = [
       Math.max(-180, b.getWest()), Math.max(-90, b.getSouth()), Math.min(180, b.getEast()), Math.min(90, b.getNorth()),
     ];
+    lastFetch.current = { bbox, zoom: map.getZoom() };
     let result: MapPointsResult;
     try {
       result = await fetchMapPoints(bbox, [...selectedRef.current]);
     } catch (e) {
       if (id !== requestId.current) return;
       console.error("moderatorMapPoints", e);
+      lastFetch.current = null;
       setFetchError(e instanceof Error ? e.message : "Nie udało się wczytać punktów.");
       setCounts(null);
       setLoading(false);
@@ -231,7 +244,7 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
           const c = map.getCenter();
           lastView = { center: [c.lng, c.lat], zoom: map.getZoom() };
         }
-        schedule(FETCH_DEBOUNCE_MS);
+        if (!isCovered(map, lastFetch.current)) schedule(FETCH_DEBOUNCE_MS);
       });
       // Błędy pojedynczych kafli (poza pokryciem) są normalne, więc tylko do konsoli.
       map.on("error", (e) => console.warn("MapLibre", e.error?.message ?? e));
@@ -324,7 +337,8 @@ export default function PanelMap({ markers, onOpenPoint, className }: Props) {
             </div>
           );
         })}
-        {loading && <span role="status" className="text-xs text-muted-foreground">Ładowanie punktów…</span>}
+        {/* Zawsze zajmuje miejsce: zawijanie tekstu zmieniałoby wysokość mapy, a to woła `moveend` i kolejne pobranie. */}
+        <span role="status" className={`text-xs text-muted-foreground ${loading ? "" : "invisible"}`}>Ładowanie punktów…</span>
       </div>
 
       {expanded && (
