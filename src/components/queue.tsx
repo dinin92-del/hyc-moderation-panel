@@ -119,8 +119,8 @@ export function QueueComments({ items, error, hideTest }: { items: CommentItem[]
                 <TableCell className="align-top text-right">
                   <div className="flex items-center justify-end gap-1">
                     <PublishHideButtons
-                      onPublish={() => act({ action: "approveComment", pointId: c.pointId, commentId: c.commentId }, "Opublikowano")}
-                      onHide={() => actHide({ action: "rejectComment", pointId: c.pointId, commentId: c.commentId }, "komentarz", "Ukryto")}
+                      onPublish={() => act({ action: "approveComment", seen: c.seen, pointId: c.pointId, commentId: c.commentId }, "Opublikowano")}
+                      onHide={() => actHide({ action: "rejectComment", seen: c.seen, pointId: c.pointId, commentId: c.commentId }, "komentarz", "Ukryto")}
                     />
                     <KebabMenu actions={[
                       { label: "Karta punktu", onClick: () => openCard(c.pointId) },
@@ -214,8 +214,8 @@ export function QueueDescriptions({ items, error, hideTest }: { items: Descripti
                   <TableCell className="align-top text-right">
                     <div className="flex items-center justify-end gap-1">
                       <PublishHideButtons
-                        onPublish={() => act({ action: "approveDescription", pointId: p.pointId }, "Opublikowano")}
-                        onHide={() => actHide({ action: "rejectDescription", pointId: p.pointId }, "opis", "Ukryto")}
+                        onPublish={() => act({ action: "approveDescription", seen: p.seen, pointId: p.pointId }, "Opublikowano")}
+                        onHide={() => actHide({ action: "rejectDescription", seen: p.seen, pointId: p.pointId }, "opis", "Ukryto")}
                       />
                       <KebabMenu
                         actions={[
@@ -425,11 +425,11 @@ function ReportActions({ group, target, isComment }: { group: ReportGroup; targe
       ? [hidden
           ? {
               label: "Opublikuj opis",
-              onClick: () => act({ action: "approveDescription", pointId }, "Opis opublikowany", closeActioned),
+              onClick: () => act({ action: "approveDescription", seen: p.seen, pointId }, "Opis opublikowany", closeActioned),
             }
           : {
               label: "Ukryj opis",
-              onClick: () => actHide({ action: "rejectDescription", pointId }, "opis", "Opis ukryty", closeActioned),
+              onClick: () => actHide({ action: "rejectDescription", seen: p.seen, pointId }, "opis", "Opis ukryty", closeActioned),
             }]
       : []),
     ...(p ? showOnMapActions(mapDialog, p.lat, p.lon, p.name) : []),
@@ -442,7 +442,7 @@ function ReportActions({ group, target, isComment }: { group: ReportGroup; targe
           size="sm"
           variant="outline"
           className="h-7 gap-1 px-2"
-          onClick={() => act({ action: "approveComment", pointId, commentId: commentId! }, "Komentarz opublikowany", closeActioned)}
+          onClick={() => act({ action: "approveComment", seen: c.seen, pointId, commentId: commentId! }, "Komentarz opublikowany", closeActioned)}
         >
           <Check className="h-3.5 w-3.5" />
           Opublikuj komentarz
@@ -452,7 +452,7 @@ function ReportActions({ group, target, isComment }: { group: ReportGroup; targe
           size="sm"
           variant="outline"
           className="h-7 gap-1 border-red-600/40 px-2 text-red-700 hover:bg-red-600/10 dark:text-red-500"
-          onClick={() => actHide({ action: "rejectComment", pointId, commentId: commentId! }, "komentarz", "Komentarz ukryty", closeActioned)}
+          onClick={() => actHide({ action: "rejectComment", seen: c.seen, pointId, commentId: commentId! }, "komentarz", "Komentarz ukryty", closeActioned)}
         >
           <EyeOff className="h-3.5 w-3.5" />
           Ukryj komentarz

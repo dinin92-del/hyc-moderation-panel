@@ -753,12 +753,12 @@ function ContentRow({
       kebab = [
         { label: "Karta punktu", onClick: () => openCard(c.pointId) },
         ...(c.state !== "approved"
-          ? [{ label: "Opublikuj komentarz", onClick: () => act({ action: "approveComment", pointId: c.pointId, commentId: c.commentId }, "Opublikowano", reload) }]
+          ? [{ label: "Opublikuj komentarz", onClick: () => act({ action: "approveComment", seen: c.seen, pointId: c.pointId, commentId: c.commentId }, "Opublikowano", reload) }]
           : []),
         ...(c.status !== "removed"
           ? [{
               label: "Ukryj komentarz",
-              onClick: () => actHide({ action: "rejectComment", pointId: c.pointId, commentId: c.commentId }, "komentarz", "Ukryto", reload),
+              onClick: () => actHide({ action: "rejectComment", seen: c.seen, pointId: c.pointId, commentId: c.commentId }, "komentarz", "Ukryto", reload),
             }]
           : []),
         ...(parent ? showOnMapActions(mapDialog, parent.lat, parent.lon, parent.name) : []),
@@ -858,10 +858,10 @@ function ContentRow({
           ...(c
             ? [
                 hidden
-                  ? { label: "Opublikuj komentarz", onClick: () => act({ action: "approveComment", pointId: r.pointId, commentId: r.commentId! }, "Komentarz opublikowany", closeActioned) }
+                  ? { label: "Opublikuj komentarz", onClick: () => act({ action: "approveComment", seen: c.seen, pointId: r.pointId, commentId: r.commentId! }, "Komentarz opublikowany", closeActioned) }
                   : {
                       label: "Ukryj komentarz",
-                      onClick: () => actHide({ action: "rejectComment", pointId: r.pointId, commentId: r.commentId! }, "komentarz", "Komentarz ukryty", closeActioned),
+                      onClick: () => actHide({ action: "rejectComment", seen: c.seen, pointId: r.pointId, commentId: r.commentId! }, "komentarz", "Komentarz ukryty", closeActioned),
                     },
                 // Etykieta mówi KOGO, bo kolumna „Autor" pokazuje tu zgłaszającego.
                 ...blockActions(c.authorUid, c.authorName, blocked, undefined, "Zablokuj autora komentarza"),

@@ -32,7 +32,20 @@ function millis(ts: unknown): number | null {
 }
 
 // ── Kolejka (needs_review) + zgłoszenia ──────────────────────────────────────
+// Surowe pola dokumentu, które moderator miał na ekranie. Idą z decyzją, a serwer
+// odmawia, gdy od tego czasu się zmieniły. Surowe, bo `name` i `type` wiersza
+// bywają podmienione na wartości z bazy (`withAssetBase`).
+export type SeenComment = { text: string };
+export type SeenDescription = {
+  name: string;
+  type: string;
+  description: string;
+  phonePending: string | null;
+  gastroPending: boolean | null;
+};
+
 export type CommentItem = {
+  seen: SeenComment;
   pointId: string;
   commentId: string;
   authorName: string;
@@ -53,6 +66,7 @@ export type CommentItem = {
 };
 
 export type DescriptionItem = {
+  seen: SeenDescription;
   pointId: string;
   name: string;
   description: string;
@@ -225,6 +239,7 @@ export function isSmokeId(...ids: (string | null | undefined)[]): boolean {
 
 function mapComment(d: DocumentData, id: string, pointId: string): CommentItem {
   return {
+    seen: { text: d.text ?? "" },
     pointId,
     commentId: id,
     authorName: d.authorName ?? "",
@@ -242,6 +257,13 @@ function mapComment(d: DocumentData, id: string, pointId: string): CommentItem {
 
 function mapDescription(d: DocumentData, id: string): DescriptionItem {
   return {
+    seen: {
+      name: d.name ?? "",
+      type: d.type ?? "",
+      description: d.description ?? "",
+      phonePending: d.phonePending ?? null,
+      gastroPending: d.gastroPending ?? null,
+    },
     pointId: id,
     name: d.name ?? "",
     description: d.description ?? "",
@@ -573,14 +595,11 @@ export async function fetchLogFor(pointId: string, commentId: string | null): Pr
 }
 
 // ── Decyzja moderatora (callable) ────────────────────────────────────────────
-type DecisionInput = {
-  action:
-    | "approveComment"
-    | "rejectComment"
-    | "approveDescription"
-    | "rejectDescription"
-    | "closeReport"
-    | "closeReportsForTarget";
+type DecisionInput = (
+  | { action: "approveComment" | "rejectComment"; seen: SeenComment }
+  | { action: "approveDescription" | "rejectDescription"; seen: SeenDescription }
+  | { action: "closeReport" | "closeReportsForTarget"; seen?: never }
+) & {
   pointId?: string;
   commentId?: string;
   reportId?: string;

@@ -49,7 +49,7 @@ export async function actHide(
   const ok = await confirmDialog({
     title: `Ukryć ${what}?`,
     body: input.action === "rejectDescription"
-      ? "Zniknie z aplikacji. Można go opublikować ponownie, ale telefon czekający razem z nim przepada."
+      ? "Zniknie z aplikacji. Można go opublikować ponownie, ale telefon i znacznik jedzenia dodane razem z nim przepadają."
       : "Zniknie z aplikacji. Można go opublikować ponownie.",
     confirmLabel: "Ukryj",
     destructive: true,
