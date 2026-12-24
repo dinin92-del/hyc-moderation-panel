@@ -166,10 +166,10 @@ function CommentRow({ c, reload }: { c: CommentItem; reload: () => void }) {
         <span className="ml-auto flex items-center gap-1">
           <PublishHideButtons
             onPublish={c.state !== "approved" || c.status !== "active"
-              ? () => act({ action: "approveComment", ...ids }, "Opublikowano", reload)
+              ? () => act({ action: "approveComment", seen: c.seen, ...ids }, "Opublikowano", reload)
               : undefined}
             onHide={c.status !== "removed"
-              ? () => actHide({ action: "rejectComment", ...ids }, "komentarz", "Ukryto", reload)
+              ? () => actHide({ action: "rejectComment", seen: c.seen, ...ids }, "komentarz", "Ukryto", reload)
               : undefined}
           />
           <KebabMenu actions={blockActions(c.authorUid, c.authorName, blocked, reload)} />
@@ -342,10 +342,10 @@ function PointCard({ pointId, onClose }: { pointId: string; onClose: () => void 
                     <span className="ml-auto">
                       <PublishHideButtons
                         onPublish={point.state !== "approved"
-                          ? () => act({ action: "approveDescription", pointId }, "Opublikowano", reload)
+                          ? () => act({ action: "approveDescription", seen: point.seen, pointId }, "Opublikowano", reload)
                           : undefined}
                         onHide={point.state !== "rejected"
-                          ? () => actHide({ action: "rejectDescription", pointId }, "opis", "Ukryto", reload)
+                          ? () => actHide({ action: "rejectDescription", seen: point.seen, pointId }, "opis", "Ukryto", reload)
                           : undefined}
                       />
                     </span>
