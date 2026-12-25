@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ActivityTab } from "@/components/activity-tab";
 import { AuthGate } from "@/components/auth-gate";
 import { BlockedProvider } from "@/components/blocked-context";
@@ -89,14 +89,6 @@ function Panel({ email, signOut }: { email: string; signOut: () => void }) {
           <p className="text-xs text-muted-foreground">Hyc do Budy · {email}</p>
         </div>
         <div className="flex items-center gap-3">
-          <a
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground underline"
-            href="https://hyc-mapa.web.app"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Mapa punktów <ExternalLink className="h-3 w-3" />
-          </a>
           <EnvSwitch />
           <Button variant="outline" size="sm" onClick={signOut}>
             Wyloguj
